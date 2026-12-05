@@ -31,6 +31,7 @@ button{cursor:pointer}
 .side{background:var(--gold);color:var(--brand);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
 .side .logo{display:flex;flex-direction:column;gap:6px;padding:0 8px 18px;border-bottom:1px solid rgba(70,65,58,.18);margin-bottom:12px}
 .side .logo img{width:132px}
+.side .logo,.mlogo{cursor:pointer}
 .side .logo span{font-size:12px;color:#6b5326;letter-spacing:.04em}
 .side h6{margin:14px 8px 4px;font-size:11px;font-weight:700;color:#7a5a1c;letter-spacing:.06em}
 .side h6.grp{margin:18px 0 6px;padding:14px 8px 0;border-top:1px solid rgba(70,65,58,.22);font-size:12px;color:var(--brand);letter-spacing:.08em}
@@ -368,7 +369,7 @@ main{min-width:0}
 <body>
 <div class="app">
   <nav class="side" aria-label="메뉴">
-    <div class="logo"><img src="logo.png" alt="HOMELUDENS"><span>STYLING TEAM OS</span></div>
+    <div class="logo" role="link" tabindex="0" title="첫 화면으로" onclick="location.hash='#today';scrollTo(0,0)" onkeydown="if(event.key==='Enter')this.click()"><img src="logo.png" alt="HOMELUDENS"><span>STYLING TEAM OS</span></div>
     <a href="#today" data-v="today" style="margin-top:10px">오늘</a>
     <h6 class="grp">CLIENT</h6>
     <a href="#customers" data-v="customers">고객 관리 <em id="n-cu">0</em></a>
@@ -385,7 +386,7 @@ main{min-width:0}
 
   <main>
     <div class="top">
-      <img class="mlogo" src="logo.png" alt="HOMELUDENS">
+      <img class="mlogo" src="logo.png" alt="HOMELUDENS" role="link" tabindex="0" title="첫 화면으로" onclick="location.hash='#today';scrollTo(0,0)" onkeydown="if(event.key==='Enter')this.click()">
       <h1 id="title">오늘</h1>
       <span class="date">2026년 11월 9일 월요일</span>
       <span class="sp"></span>
