@@ -286,7 +286,11 @@ main{min-width:0}
 .photo input{display:none}
 .et td.ph{width:44px}
 .et .thumb{width:40px;height:40px;border-radius:4px;object-fit:cover;display:block;background:var(--soft)}
-.et .thumb.none{border:1px dashed var(--line-2);background:none}
+.et .thumb.none{border:1px dashed var(--line-2);background:none;display:flex;align-items:center;justify-content:center;color:var(--ink-3,#8a847c);font-size:18px}
+.et .tph{display:block;width:40px;cursor:pointer}
+.et .tph input{display:none}
+.et .tph:hover .thumb{border-color:var(--gold);background:var(--gold-soft)}
+@media print{.et .thumb.none{border:0;color:transparent}}
 .et tr.subrow td{border-bottom:1px solid var(--line);padding-top:0;color:var(--ink-2)}
 .et tr.haschild td{border-bottom:0;padding-bottom:3px}
 .docseg{padding:12px 22px 0;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink-3)}
@@ -1102,7 +1106,7 @@ function calcQuote(){
       <tr><td colspan="${n}" class="sub">잔금 30% · 시공 당일</td><td class="num sub">${won(t.all-Math.round(t.all*.7))}</td></tr></tfoot>`;
   const custTable=`<table class="et"><thead><tr><th>No.</th><th>공간</th><th>사진</th><th>품목</th><th class="num">금액</th></tr></thead><tbody>
       ${q.lines.map((l,i)=>{const r=TYPES[l.type].calc(l),sh=r.shape||0;
-        return `<tr class="${sh?"haschild":""}"><td>${i+1}</td><td>${esc(l.room)||"-"}</td><td class="ph">${l.img?`<img class="thumb" src="${l.img}" alt="">`:`<span class="thumb none"></span>`}</td>
+        return `<tr class="${sh?"haschild":""}"><td>${i+1}</td><td>${esc(l.room)||"-"}</td><td class="ph"><label class="tph" title="${l.img?"눌러서 사진 바꾸기":"눌러서 사진 올리기"}"><input type="file" accept="image/*" data-photo="${i}">${l.img?`<img class="thumb" src="${l.img}" alt="">`:`<span class="thumb none">+</span>`}</label></td>
           <td>${kindOf(l)}${l.spec?`<div class="sub">${esc(l.spec)}</div>`:""}${l.note?`<div class="sub">비고 · ${esc(l.note)}</div>`:""}</td><td class="num">${won(r.t-sh)}</td></tr>`
           +(sh?`<tr class="subrow"><td></td><td></td><td></td><td>형상가공</td><td class="num">${won(sh)}</td></tr>`:"")}).join("")}
       <tr><td></td><td colspan="3">시공비${insSub?`<div class="sub">${insSub}</div>`:""}</td><td class="num">${won(t.ins)}</td></tr>
@@ -1134,7 +1138,7 @@ $("#qLines").addEventListener("input",e=>{const el=e.target,i=el.dataset.i,k=el.
   if(["room","spec","note","side","bv"].includes(k)){l[k]=el.value;calcQuote();return;}
   if(k==="fab"){l.fab=+el.value;calcQuote();return;}
   l[k]=el.tagName==="SELECT"&&isNaN(+el.value)?el.value:(parseFloat(el.value)||0);calcQuote();});
-$("#qLines").addEventListener("change",e=>{const i=e.target.dataset.photo;if(i===undefined||!e.target.files[0])return;
+document.addEventListener("change",e=>{const i=e.target.dataset&&e.target.dataset.photo;if(i===undefined||!e.target.files||!e.target.files[0])return;
   const fr=new FileReader();fr.onload=()=>{curQ().lines[i].img=fr.result;renderQuote();};fr.readAsDataURL(e.target.files[0]);});
 $("#qLines").addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(!d)return;curQ().lines.splice(+d.dataset.del,1);renderQuote();});
 document.querySelector(".qadd").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;curQ().lines.push(newLine(b.dataset.add,""));renderQuote();});
