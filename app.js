@@ -29,7 +29,7 @@ function toast(t){$$(".toast").forEach(x=>x.remove());const d=document.createEle
 /* ───────── 자료 ───────── */
 const KINDS=["customer","contract","quote","po","as","vendor","portfolio","member","setting"];
 const D={};KINDS.forEach(k=>D[k]=[]);
-const S={email:"",name:"",admin:false,ready:false,emp:[],hasEmp:false};
+const S={email:"",name:"",admin:false,ready:false,emp:[],hasEmp:false,extra:[]};
 const byId=(k,id)=>D[k].find(x=>x._id===id);
 const clean=x=>{const o={};for(const k in x)if(k[0]!=="_")o[k]=x[k];return o;};
 const setting=(key,def="")=>{const r=D.setting.find(x=>x.key===key);return r?r.value:def;};
@@ -73,11 +73,11 @@ let dseq=0;
 const demo={
   async access(){return {ok:true,admin:true};},
   async loadAll(){return demoRows();},
-  async employees(){return [{email:"a@x",name:"A 프로",dept:"스타일링팀"},{email:"b@x",name:"B 프로",dept:"스타일링팀"},{email:"c@x",name:"C 프로",dept:"스타일링팀"}];},
+  async employees(){return [{email:"a@x",name:"A 프로",dept:"스타일링팀"},{email:"b@x",name:"B 프로",dept:"스타일링팀"},{email:"c@x",name:"C 프로",dept:"스타일링팀"},{email:"d@x",name:"D 프로",dept:"서울8팀"},{email:"e@x",name:"E 프로",dept:"서울1팀"}];},
   async insert(){return {id:"n"+(++dseq),updated_at:new Date().toISOString()};},
   async update(){return {updated_at:new Date().toISOString()};},
   async remove(){}, async upload(){}, async url(p){return p;}, async removeFiles(){},
-  async allowed(){return [];}, async allow(){}, async disallow(){}, listen(){}, async signOut(){location.search="";}
+  async allowed(){return [{email:"d@x"}];}, async allow(){}, async disallow(){}, listen(){}, async signOut(){location.search="";}
 };
 const api=DEMO?demo:real;
 
@@ -145,8 +145,9 @@ async function putFile(folder,file){
 async function openFile(p){const u=await fileUrl(p);if(u)window.open(u,"_blank","noopener");else toast("파일을 열지 못했습니다.");}
 
 /* ───────── 담당자 ───────── */
+const isTeamEmp=e=>(e.dept||"").includes("스타일링")||S.extra.includes(e.email);
 function team(){
-  const list=S.emp.filter(e=>(e.dept||"").includes("스타일링")).map(e=>({email:e.email,name:e.name}));
+  const list=S.emp.filter(isTeamEmp).map(e=>({email:e.email,name:e.name}));
   D.member.forEach(m=>{const t=list.find(x=>x.email===m.email);
     if(t){t.tel=m.tel;if(m.show===false)t.hide=true;}
     else if(m.show)list.push({email:m.email,name:m.name,tel:m.tel});});
@@ -999,7 +1000,7 @@ $("#moreSheet").addEventListener("click",e=>{if(e.target===e.currentTarget)histo
 
 /* ───────── 내 정보 · 사용 권한 ───────── */
 function openMe(){
-  const m=D.member.find(x=>x.email===S.email),bankRow=D.setting.find(x=>x.key==="bank"),dept=S.emp.some(e=>e.email===S.email&&(e.dept||"").includes("스타일링"));
+  const m=D.member.find(x=>x.email===S.email),bankRow=D.setting.find(x=>x.key==="bank"),dept=S.emp.some(e=>e.email===S.email&&isTeamEmp(e));
   openForm({title:"내 정보",init:{name:S.name,email:S.email,tel:m?m.tel:"",show:m&&m.show!=null?(m.show?"y":"n"):(dept?"y":"n"),bank:bankRow?bankRow.value:""},fields:[
     {k:"name",l:"이름",ro:S.hasEmp,hint:S.hasEmp?"업무지원포털 직원 명단의 이름입니다.":"담당·기록에 이 이름으로 남습니다."},{k:"email",l:"로그인 이메일",ro:1},
     {k:"tel",l:"내 전화번호",t:"tel",ph:"010-0000-0000",hint:"고객 안내 문자·견적서·발주서의 담당 연락처로 나갑니다."},
@@ -1032,9 +1033,9 @@ async function openAccess(){
     if(e.target.closest("[data-cancel]")){closeModal();return;}
     const rm=e.target.closest("[data-rm]");
     try{
-      if(rm){if(!confirm(`${rm.dataset.rm} 을(를) 뺍니다.`))return;await api.disallow(rm.dataset.rm);openAccess();return;}
+      if(rm){if(!confirm(`${rm.dataset.rm} 을(를) 뺍니다.`))return;await api.disallow(rm.dataset.rm);S.extra=S.extra.filter(x=>x!==rm.dataset.rm);wantRender=true;openAccess();return;}
       if(e.target.closest("[data-add]")){const em=$("#accIn").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast("이메일 주소를 확인해 주세요.");return;}
-        if(list.some(x=>x.email===em)){toast("이미 추가한 사람입니다.");return;}await api.allow(em);openAccess();}
+        if(list.some(x=>x.email===em)){toast("이미 추가한 사람입니다.");return;}await api.allow(em);S.extra.push(em);wantRender=true;openAccess();}
     }catch(err){console.error(err);toast("바꾸지 못했습니다. 관리자만 바꿀 수 있습니다.");}
   });
 }
@@ -1099,7 +1100,8 @@ async function onSession(session){
   try{await boot();}catch(e){console.error(e);gate(`<p class="gmsg"><b>자료를 불러오지 못했습니다.</b><br>연결을 확인하고 다시 시도해 주세요.</p><button class="btn primary" id="retryBtn">다시 시도</button>`);}
 }
 async function boot(){
-  const [emp,rows]=await Promise.all([api.employees(),api.loadAll()]);
+  const [emp,rows,extra]=await Promise.all([api.employees(),api.loadAll(),api.allowed().catch(()=>[])]);
+  S.extra=extra.map(x=>x.email);
   KINDS.forEach(k=>D[k]=[]);
   rows.forEach(r=>{if(D[r.kind])D[r.kind].push(Object.assign({},r.data,{_id:r.id,_at:r.updated_at}));});
   S.emp=emp;
@@ -1109,7 +1111,7 @@ async function boot(){
   $("#gate").hidden=true;$("#appEl").hidden=false;$(".tabbar").hidden=false;
   paintMe();renderFilters();renderAll();renderQuote();route();
   api.listen();
-  if(!mm&&me&&(me.dept||"").includes("스타일링"))setTimeout(()=>toast("왼쪽 아래 '내 정보'에서 전화번호를 넣어 주세요. 고객 안내 문자에 들어갑니다."),800);
+  if(!mm&&me&&isTeamEmp(me))setTimeout(()=>toast("왼쪽 아래 '내 정보'에서 전화번호를 넣어 주세요. 고객 안내 문자에 들어갑니다."),800);
 }
 
 /* 미리보기용 예시 (실명·실제 고객 없음) */
