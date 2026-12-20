@@ -42,6 +42,8 @@ button{cursor:pointer}
 .side a[aria-current="page"] em{background:var(--gold)}
 .side a.later{color:#9a7838;pointer-events:none}
 .side a.later em{background:none;border:1px solid #b8914a;color:#9a7838}
+.side .guidelink{margin-top:auto;font-size:12px;color:#6b5326;font-weight:500}
+.side .guidelink + .me{margin-top:0}
 .side .me{margin-top:auto;padding:12px 10px 0;border-top:1px solid rgba(70,65,58,.18);font-size:12px;color:#6b5326}
 .side .me b{display:block;color:var(--brand);font-size:13px}
 
@@ -219,7 +221,7 @@ main{min-width:0}
   .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px}
   .side .logo{border:0;padding:0 8px 0 0;margin:0}
-  .side .logo span,.side h6,.side .me,.side a.later{display:none}
+  .side .logo span,.side h6,.side .me,.side a.later,.side .guidelink{display:none}
   .top{padding:12px 16px}.page{padding:16px}
   .kpis,.kpis.k5{grid-template-columns:repeat(2,1fr)}
   .grid2,.split{grid-template-columns:1fr}
@@ -487,6 +489,7 @@ a.filechip:hover{border-color:var(--gold)}
     <h6 class="grp">TEAM</h6>
     <a href="#contracts" data-v="contracts">매출·계약가 <em id="n-contracts">0</em></a>
     <a href="#vendors" data-v="vendors">업체 정리 <em id="n-v">0</em></a>
+    <a href="guide.html" target="_blank" rel="noopener" class="guidelink">사용 안내</a>
     <div class="me" id="meBox" role="button" tabindex="0" title="내 정보 · 로그아웃"><b id="meName"></b><span id="meSub">내 정보 · 로그아웃</span></div>
   </nav>
 
@@ -702,12 +705,12 @@ a.filechip:hover{border-color:var(--gold)}
   <div class="mbox">
     <h6>CLIENT</h6><a href="#customers">고객 관리</a><a href="#quote">견적서</a><a href="#board">진행 보드</a><a href="#orders">발주서</a><a href="#portfolio">포트폴리오</a><a href="#as">AS·접수 관리</a>
     <h6>TEAM</h6><a href="#contracts">매출·계약가</a><a href="#vendors">업체 정리</a>
-    <h6>내 계정</h6><a href="#" id="meMore">내 정보 · 로그아웃</a>
+    <h6>내 계정</h6><a href="#" id="meMore">내 정보 · 로그아웃</a><a href="guide.html" target="_blank" rel="noopener">사용 안내</a>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=202612202343"></script>
-<script src="app.js?v=202612202343"></script>
+<script src="config.js?v=202612202348"></script>
+<script src="app.js?v=202612202348"></script>
 </body>
 </html>

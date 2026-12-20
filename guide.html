@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>STYLING TEAM OS 사용 안내</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ecb85c">
+<meta property="og:title" content="STYLING TEAM OS 사용 안내">
+<meta property="og:description" content="접속 · 로그인 · 처음 할 일 · 기본 흐름">
+<link rel="stylesheet" href="pretendard.css">
+<style>
+:root{--paper:#f6f4f2;--sheet:#fff;--ink:#2b2824;--ink-2:#5c564f;--ink-3:#8f877e;--line:#e6e1dc;--brand:#46413a;--gold:#ecb85c;--gold-soft:#fbf1dc;--gold-ink:#7a5a1c;--soft:#f1ede9;
+  --f:"Pretendard Variable",-apple-system,"Apple SD Gothic Neo",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;word-break:keep-all}
+.hero{background:var(--gold);color:var(--brand);padding:28px 20px 24px}
+.hero .in,.wrap,.toc .in{max-width:720px;margin:0 auto}
+.hero img{width:132px;display:block}
+.hero p.k{margin:8px 0 18px;font-size:12px;letter-spacing:.08em;font-weight:700;color:#6b5326}
+.hero h1{margin:0 0 6px;font-size:24px;letter-spacing:-.01em}
+.hero p{margin:0;font-size:14px;color:#5a4620}
+.hero .btn{display:inline-block;margin-top:16px;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;padding:11px 18px;border-radius:8px}
+.toc{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.toc .in{display:flex;gap:6px;overflow-x:auto;padding:10px 20px;scrollbar-width:none}
+.toc .in::-webkit-scrollbar{display:none}
+.toc a{flex:none;font-size:13px;color:var(--ink-2);text-decoration:none;border:1px solid var(--line);background:var(--sheet);border-radius:16px;padding:5px 12px}
+.wrap{padding:20px 20px 56px}
+section{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:20px 20px 18px;margin-bottom:14px}
+h2{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:8px}
+h2 i{font-style:normal;font-size:12px;font-weight:700;color:var(--gold-ink);background:var(--gold-soft);border-radius:10px;padding:1px 9px}
+ol,ul{margin:0;padding-left:20px}
+li{margin:5px 0}
+li::marker{color:var(--ink-3)}
+b{font-weight:700}
+.key{display:inline-block;font-size:13px;font-weight:600;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 7px;white-space:nowrap}
+.must{border-left:4px solid var(--gold)}
+.note{margin:12px 0 0;font-size:13px;color:var(--ink-2);background:var(--soft);border-radius:8px;padding:10px 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:12px;color:var(--ink-3);font-weight:600}
+td:first-child{white-space:nowrap;font-weight:600;width:1%;padding-right:14px}
+.flow{list-style:none;padding:0;counter-reset:s}
+.flow li{counter-increment:s;position:relative;padding:0 0 14px 38px;margin:0}
+.flow li::before{content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:12px;background:var(--gold);color:var(--brand);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.flow li:not(:last-child)::after{content:"";position:absolute;left:11.5px;top:29px;bottom:4px;width:1px;background:var(--line)}
+.flow small{display:block;color:var(--ink-3);font-size:13px}
+footer{max-width:720px;margin:0 auto;padding:0 20px 40px;font-size:12px;color:var(--ink-3)}
+@media (min-width:760px){.hero{padding:40px 20px 34px}.hero h1{font-size:28px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <img src="logo.png" alt="HOMELUDENS">
+  <p class="k">STYLING TEAM OS</p>
+  <h1>사용 안내</h1>
+  <p>스타일링팀 업무 화면입니다. 먼저 쓰면서 불편한 점을 모아 고쳐 나갑니다.</p>
+  <a class="btn" href="./">업무 화면 열기</a>
+</div></header>
+<nav class="toc"><div class="in"><a href="#login">로그인</a><a href="#first">처음 할 일</a><a href="#flow">기본 흐름</a><a href="#menu">메뉴</a><a href="#tip">알아 둘 점</a><a href="#ask">문의</a></div></nav>
+
+<main class="wrap">
+  <section id="login">
+    <h2><i>1</i>로그인</h2>
+    <ol>
+      <li><b>styling.homeludens.co.kr</b> 접속 (휴대폰·컴퓨터 모두 가능)</li>
+      <li>업무지원포털에 등록된 <b>본인 이메일</b> 입력 → <span class="key">로그인 코드 받기</span></li>
+      <li>메일로 온 <b>6자리 코드</b> 입력 → <span class="key">확인</span></li>
+    </ol>
+    <p class="note">비밀번호는 없습니다. 한 번 로그인하면 그 기기에서는 유지됩니다. 메일이 안 오면 스팸함을 확인하세요.</p>
+  </section>
+
+  <section id="first" class="must">
+    <h2><i>2</i>처음 한 번 꼭 할 일</h2>
+    <ol>
+      <li>왼쪽 아래 <b>내 이름</b> 누르기 (휴대폰은 <span class="key">더보기</span> → <span class="key">내 정보</span>)</li>
+      <li><b>내 전화번호</b> 입력 → <span class="key">저장</span></li>
+    </ol>
+    <p class="note">이 번호가 고객 안내 문자, 견적서, 발주서의 담당 연락처로 나갑니다.</p>
+  </section>
+
+  <section id="flow">
+    <h2><i>3</i>기본 흐름</h2>
+    <ol class="flow">
+      <li><b>고객 등록</b><small>고객 관리 → + 고객 등록. 상담·통화 내용은 '상담·연락 기록'에 남깁니다.</small></li>
+      <li><b>견적서 작성</b><small>고객 화면의 + 견적서 → 품목, 실측 치수, 원단 단가 입력. 금액은 자동 계산됩니다.</small></li>
+      <li><b>고객에게 보내기</b><small>PDF 저장 또는 카톡 문구 복사 → 보낸 뒤 '보냈어요' 누르기.</small></li>
+      <li><b>계약으로 넘기기</b><small>계약 1건과 업체별 발주서 초안이 만들어집니다. 그 견적은 잠깁니다.</small></li>
+      <li><b>발주서 보내기</b><small>수량·단가 확인 → 업체에 보내고 '보냈어요' → 입고되면 '입고 확인'.</small></li>
+      <li><b>입금·단계 관리</b><small>매출·계약가에서 입금 기록, 진행 보드에서 단계 이동.</small></li>
+    </ol>
+    <p class="note">홈스타일링 계약은 견적서를 거치지 않고 <b>매출·계약가 → + 계약 등록</b>으로 넣습니다.</p>
+  </section>
+
+  <section id="menu">
+    <h2><i>4</i>메뉴</h2>
+    <table>
+      <tr><td>오늘</td><td>7일 일정, 내 할 일, 단계별 현장 수</td></tr>
+      <tr><td>고객 관리</td><td>고객 등록, 상담 기록, 취향 태그, 안내 문자 4종</td></tr>
+      <tr><td>견적서</td><td>커튼·블라인드·전동레일 견적, PDF, 카톡 문구</td></tr>
+      <tr><td>진행 보드</td><td>상담 → 정산 완료 7단계, 카드를 끌어 단계 이동</td></tr>
+      <tr><td>발주서</td><td>업체별 발주서, PDF, 카톡 문구, 입고 확인</td></tr>
+      <tr><td>포트폴리오</td><td>사례 등록, 전후 사진, 공개 여부</td></tr>
+      <tr><td>AS·접수 관리</td><td>접수, 방문 일시, 사진, 처리 기록 (설치 1년 안은 무상 표시)</td></tr>
+      <tr><td>매출·계약가</td><td>계약, 입금 기록, 원가·마진, 첨부 파일</td></tr>
+      <tr><td>업체 정리</td><td>업체별 단가표 조회·수정</td></tr>
+    </table>
+  </section>
+
+  <section id="tip">
+    <h2><i>5</i>알아 둘 점</h2>
+    <ul>
+      <li>입력하면 <b>자동 저장</b>됩니다. 화면 위쪽 '저장됨' 표시를 확인하세요.</li>
+      <li><b>고객용 견적서</b>에는 원단 이름·업체명이 나오지 않습니다. '내부 확인용'은 팀만 봅니다.</li>
+      <li><b>원단 단가</b>는 업체 정리의 단가를 보고 직접 넣습니다. 자동으로 채워지지 않습니다.</li>
+      <li><b>계약으로 넘기기</b>를 누르면 견적이 잠깁니다. 누르기 전에 금액을 확인하세요.</li>
+      <li>발주서 초안의 <b>블라인드·전동레일</b>은 공급 단가가 비어 있습니다. 직접 넣어야 원가가 맞습니다.</li>
+      <li><b>안내 문자</b>는 본인 휴대폰 문자 앱이 열리고, 본인이 직접 보냅니다.</li>
+      <li>'오늘' 화면의 일정은 고객 미팅 시간, 계약의 다음 일정, AS 방문 일시, 발주 도착 희망일에서 모읍니다.</li>
+      <li>단가가 바뀌면 업체 정리에서 바로 고칩니다. 팀 전체에 바로 반영됩니다.</li>
+    </ul>
+  </section>
+
+  <section id="ask">
+    <h2><i>6</i>고칠 점·문의</h2>
+    <ul>
+      <li>불편한 점, 틀린 계산, 빠진 항목은 <b>운영본부</b>에 알려 주세요.</li>
+      <li>화면 캡처를 함께 보내면 빠르게 반영됩니다.</li>
+      <li>로그인이 안 되면: 업무지원포털에 등록된 이메일인지 먼저 확인하세요.</li>
+    </ul>
+  </section>
+</main>
+<footer>HOMELUDENS · STYLING TEAM OS · 2026.12</footer>
+</body>
+</html>
