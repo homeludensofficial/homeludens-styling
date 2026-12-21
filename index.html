@@ -204,9 +204,9 @@ main{min-width:0}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:18px}
 .pf{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--sheet);cursor:pointer}
 .pf:hover{box-shadow:0 2px 10px rgba(70,65,58,.10)}
-.ph{aspect-ratio:4/3;position:relative;display:grid;grid-template-columns:1fr 1fr}
-.ph div{position:relative}
-.ph div::after{content:attr(data-l);position:absolute;left:8px;bottom:8px;font-size:10px;font-weight:700;color:#fff;background:rgba(43,40,36,.55);padding:1px 6px;border-radius:3px;letter-spacing:.04em}
+.ph{aspect-ratio:4/3;position:relative;background:linear-gradient(160deg,#e3dbd1,#c4b6a6)}
+.ph .none{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:var(--ink-3)}
+.ph .cnt{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:600;color:#fff;background:rgba(43,40,36,.55);padding:1px 7px;border-radius:3px}
 .ph .lock{position:absolute;top:8px;right:8px;font-size:11px;background:rgba(255,255,255,.92);padding:1px 8px;border-radius:10px;color:var(--ink-2)}
 .pf .in{padding:12px 14px}
 .pf .in b{font-size:14px}
@@ -423,6 +423,11 @@ a.filechip:hover{border-color:var(--gold)}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .upl{display:inline-flex;align-items:center;cursor:pointer}
 .upl input{display:none}
+.thumbs.pick{margin:6px 0 8px}
+.thumbs.pick[hidden]{display:none}
+.thumbs.pick a{width:76px;height:76px}
+.thumbs.pick a.new{outline:2px solid var(--gold);outline-offset:-2px}
+.thumbs .rm{position:absolute;top:3px;right:3px;width:20px;height:20px;border:0;border-radius:50%;background:rgba(43,40,36,.7);color:#fff;font-size:14px;line-height:1;cursor:pointer;padding:0}
 .steps.pick i{cursor:pointer;height:10px}
 .steps.pick i:hover{background:var(--gold-2)}
 .sched li,.todo li[data-go],.tk{cursor:pointer}
@@ -710,7 +715,7 @@ a.filechip:hover{border-color:var(--gold)}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=202612202348"></script>
-<script src="app.js?v=202612202348"></script>
+<script src="config.js?v=202612211107"></script>
+<script src="app.js?v=202612211107"></script>
 </body>
 </html>

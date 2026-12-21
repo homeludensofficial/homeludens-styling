@@ -167,6 +167,7 @@ function openForm({title,fields,init={},ok="저장",onOk,onDel,delLabel="지우�
     if(f.sect)return `<div class="sect">${esc(f.sect)}</div>`;
     const v=init[f.k]??f.def,id="f_"+f.k,full=f.full||f.t==="textarea"||f.t==="checks"?" full":"";
     const lab=`${esc(f.l)}${f.req?" *":""}`,hint=f.hint?`<small>${esc(f.hint)}</small>`:"";
+    if(f.t==="images")return `<div class="fld full">${lab}<div class="thumbs pick" id="${id}"></div><div class="files"><label class="btn sm upl">+ 사진 고르기<input type="file" accept="image/*" multiple data-imgs="${f.k}"></label></div>${hint}</div>`;
     if(f.t==="checks")return `<div class="fld${full}">${lab}<div class="checks" id="${id}">${f.opts.map(o=>`<label><input type="checkbox" value="${esc(o)}" ${(v||[]).includes(o)?"checked":""}>${esc(o)}</label>`).join("")}</div>${hint}</div>`;
     let inp;
     if(f.t==="select")inp=`<select id="${id}">${f.opts.map(o=>{const [val,txt]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${String(v??"")===String(val)?"selected":""}>${esc(txt)}</option>`}).join("")}</select>`;
@@ -181,9 +182,23 @@ function openForm({title,fields,init={},ok="저장",onOk,onDel,delLabel="지우�
       <span class="sp"></span><button type="button" class="btn" data-cancel>닫기</button>${onOk?`<button type="submit" class="btn primary">${esc(ok)}</button>`:""}</footer></form>`;
   m.hidden=false;
   const form=m.querySelector("form");
+  /* 여러 장 사진 칸: 올려 둔 사진(keep)과 새로 고른 사진(add)을 따로 들고 있다가 저장할 때 넘긴다 */
+  const imgs={};
+  const drawImgs=k=>{const st=imgs[k],box=form.querySelector("#f_"+k);
+    box.innerHTML=st.keep.map((p,i)=>`<a data-img-open="${i}" title="크게 보기"><img data-p="${esc(p)}" alt=""><button type="button" class="rm" data-img-rm="k${i}" title="빼기" aria-label="사진 빼기">×</button></a>`).join("")
+      +st.add.map((x,i)=>`<a class="new" title="새로 고른 사진"><img src="${x.url}" alt=""><button type="button" class="rm" data-img-rm="a${i}" title="빼기" aria-label="사진 빼기">×</button></a>`).join("");
+    box.dataset.k=k;box.hidden=!(st.keep.length+st.add.length);hydrate(box);};
+  fields.filter(f=>f.t==="images").forEach(f=>{imgs[f.k]={keep:[...(init[f.k]??f.def??[])],add:[]};drawImgs(f.k);});
+  form.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.imgs;if(!k)return;
+    for(const file of e.target.files)imgs[k].add.push({file,url:URL.createObjectURL(file)});
+    e.target.value="";drawImgs(k);});
   const first=form.querySelector("input:not([readonly]),select,textarea");if(first&&!matchMedia("(max-width:760px)").matches)first.focus();
   form.addEventListener("click",async e=>{
     if(e.target.closest("[data-cancel]")){closeModal();return;}
+    const rm=e.target.closest("[data-img-rm]");
+    if(rm){e.preventDefault();const k=rm.closest(".thumbs").dataset.k,w=rm.dataset.imgRm;imgs[k][w[0]==="k"?"keep":"add"].splice(+w.slice(1),1);drawImgs(k);return;}
+    const op=e.target.closest("[data-img-open]");
+    if(op){openFile(imgs[op.closest(".thumbs").dataset.k].keep[+op.dataset.imgOpen]);return;}
     const x=e.target.closest("[data-x]");if(x){extra[+x.dataset.x].fn();return;}
     if(e.target.closest("[data-del]")){if(await onDel()!==false)closeModal();}
   });
@@ -192,6 +207,7 @@ function openForm({title,fields,init={},ok="저장",onOk,onDel,delLabel="지우�
     for(const f of fields){if(f.sect)continue;const el=form.querySelector("#f_"+f.k);
       if(f.t==="checks")vals[f.k]=[...el.querySelectorAll("input:checked")].map(x=>x.value);
       else if(f.t==="image")vals[f.k]=el.files[0]||null;
+      else if(f.t==="images"){vals[f.k]={keep:imgs[f.k].keep.slice(),add:imgs[f.k].add.map(x=>x.file)};continue;}
       else if(f.t==="number")vals[f.k]=el.value===""?null:parseFloat(el.value);
       else vals[f.k]=el.value.trim();
       if(f.req&&(vals[f.k]===""||vals[f.k]==null)){toast(`'${f.l}' 칸을 채워 주세요.`);el.focus&&el.focus();return;}}
@@ -572,11 +588,12 @@ function renderFilters(){
 }
 document.addEventListener("click",e=>{const b=e.target.closest(".fbtn");if(!b)return;pick[b.dataset.g]=b.dataset.v;
   $$(`.fbtn[data-g="${b.dataset.g}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b));renderGallery();});
+/* 사진 목록. 예전 자료는 after 한 장만 있다 */
+const pfPhotos=p=>p.photos||[p.after].filter(Boolean);
 function renderGallery(){
   const list=D.portfolio.filter(p=>(pick.size==="전체"||p.size===pick.size)&&(pick.style==="전체"||p.style===pick.style)&&(pick.space==="전체"||(p.space||[]).includes(pick.space))&&(pick.open==="전체"||p.open===pick.open));
-  const ph=(p,l)=>`<div data-l="${l}" style="background:linear-gradient(160deg,${l==="BEFORE"?"#e9e6e2,#cfcac4":"#e3dbd1,#c4b6a6"})">${p?`<img data-p="${esc(p)}" alt="">`:""}</div>`;
   $("#gallery").innerHTML=list.map(p=>`<article class="pf" data-pf="${p._id}">
-    <div class="ph">${ph(p.before,"BEFORE")}${ph(p.after,"AFTER")}
+    <div class="ph">${(ps=>`${ps[0]?`<img data-p="${esc(ps[0])}" alt="">`:`<span class="none">사진 없음</span>`}${ps.length>1?`<span class="cnt">사진 ${ps.length}장</span>`:""}`)(pfPhotos(p))}
       ${p.open!=="공개"?`<span class="lock">${esc(p.open)}</span>`:""}</div>
     <div class="in"><b>${esc(p.site)}</b><p>${esc(p.size)} · ${esc(p.style)}</p>
       <div class="tags">${(p.space||[]).map(s=>`<span class="chip">${esc(s)}</span>`).join("")}</div>
@@ -590,15 +607,17 @@ function editPF(p){
     {k:"size",l:"평형",t:"select",opts:F.size.slice(1)},{k:"style",l:"스타일",t:"select",opts:F.style.slice(1)},
     {k:"open",l:"공개",t:"select",opts:F.open.slice(1),hint:"고객 동의를 받은 뒤 '공개'로 바꿉니다."},
     {k:"space",l:"공간",t:"checks",opts:F.space.slice(1)},{k:"ch",l:"올린 곳",t:"checks",opts:CHS},
-    {k:"beforeF",l:"BEFORE 사진",t:"image",def:p&&p.before},{k:"afterF",l:"AFTER 사진",t:"image",def:p&&p.after}],
+    {k:"pics",l:"사진",t:"images",def:p?pfPhotos(p):[],hint:"여러 장을 한 번에 고를 수 있습니다. 맨 앞 사진이 목록에 보입니다."}],
    onOk:async v=>{
-     const bf=v.beforeF,af=v.afterF;delete v.beforeF;delete v.afterF;
-     const x=p||await add("portfolio",Object.assign({before:"",after:""},v));if(p)Object.assign(p,v);
-     if(bf||af)toast("사진을 올리는 중…");
-     for(const [k,f] of [["before",bf],["after",af]]){if(!f)continue;const r=await putFile("pf/"+x._id,f);if(r){if(x[k])api.removeFiles([x[k]]);x[k]=r.path;}}
-     await save(x);renderAll();},
+     const pics=v.pics;delete v.pics;
+     const x=p||await add("portfolio",Object.assign({photos:[]},v));if(p)Object.assign(p,v);
+     const old=pfPhotos(x),list=pics.keep.slice();
+     if(pics.add.length)toast(`사진 ${pics.add.length}장을 올리는 중…`);
+     for(const f of pics.add){const r=await putFile("pf/"+x._id,f);if(r)list.push(r.path);}
+     x.photos=list;delete x.after;
+     await save(x);api.removeFiles(old.filter(q=>!list.includes(q)));renderAll();},
    onDel:p&&(async()=>{if(!confirm(`'${p.site}' 사례를 지웁니다. 사진도 함께 지워집니다.`))return false;
-     const paths=[p.before,p.after].filter(Boolean);if(await del("portfolio",p)){api.removeFiles(paths);renderAll();}else return false;})});
+     const paths=[p.before,...pfPhotos(p)].filter(Boolean);if(await del("portfolio",p)){api.removeFiles(paths);renderAll();}else return false;})});
 }
 $("#gallery").addEventListener("click",e=>{const a=e.target.closest("[data-pf]");if(a)editPF(byId("portfolio",a.dataset.pf));});
 
@@ -1132,8 +1151,8 @@ function demoRows(){
   put("po",{id:"PO-2612-01",vendor:"윈텍",site:"반포 래미안 34평 김서윤",cuName:"김서윤",ct:c2,date:dd(-4),due:dd(2),status:"발주함",who:"A 프로",items:[{n:"허니콤 우드",code:"",loc:"드레스룸",note:"1.2 × 1.2m · 원코드",qty:1,unit:"창",price:58000}],ship:"현장 직배송",note:"",log:[]});
   put("as",{id:"AS-2612-02",cuId:c,cu:"박도윤",tel:"010-0000-2129",site:"목동 하이페리온",what:"거실 전동커튼이 닫힐 때 소리가 남",item:"솜피 전동 커튼 레일",installed:dd(-90),src:"카톡",status:"접수",who:"A 프로",date:dd(-1),visit:"",photos:[],log:[[dd(-1),"A 프로","카톡 접수"]]});
   put("as",{id:"AS-2612-01",cuId:"",cu:"이서아",tel:"",site:"잠실 엘스",what:"안방 블라인드 줄이 한쪽으로 기울어짐",item:"콤비 블라인드",installed:dd(-420),src:"전화",status:"방문 예정",who:"B 프로",date:dd(-3),visit:dd(2)+"T14:00",photos:[],log:[]});
-  put("portfolio",{site:"서OO · 용인 수지 자이",size:"30평대",style:"내추럴",space:["거실","다이닝"],open:"공개",ch:["인스타","블로그"],before:"",after:""});
-  put("portfolio",{site:"한OO · 성수 아크로",size:"20평대 이하",style:"모던",space:["원룸"],open:"동의 대기",ch:[],before:"",after:""});
+  put("portfolio",{site:"서OO · 용인 수지 자이",size:"30평대",style:"내추럴",space:["거실","다이닝"],open:"공개",ch:["인스타","블로그"],photos:[]});
+  put("portfolio",{site:"한OO · 성수 아크로",size:"20평대 이하",style:"모던",space:["원룸"],open:"동의 대기",ch:[],photos:[]});
   put("member",{email:"a@x",name:"A 프로",tel:"010-0000-1001",show:true});
   return fetch("../supabase/vendors.seed.json").then(r=>r.json()).then(V=>{V.forEach(v=>put("vendor",v));return R;}).catch(()=>R);
 }
